@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { Check, Star, Zap, Users } from 'lucide-react';
 import { usePaymentContext } from '../hooks/usePaymentContext';
+import { useToast } from '../hooks/useToast';
+import { ToastContainer } from './Toast';
+import { ButtonSpinner } from './LoadingSpinner';
 
 const SubscriptionPlans = ({ setHasSubscription }) => {
   const [selectedPlan, setSelectedPlan] = useState('individual');
   const [paid, setPaid] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   
   const { createSession } = usePaymentContext();
+  const { toasts, removeToast, showSuccess, showError } = useToast();
 
   const plans = [
     {
@@ -60,13 +65,17 @@ const SubscriptionPlans = ({ setHasSubscription }) => {
   ];
 
   const handleSubscribe = async (plan) => {
+    setIsLoading(true);
     try {
       await createSession();
       setPaid(true);
       setHasSubscription(true);
-      alert(`Successfully subscribed to ${plan.name} plan!`);
+      showSuccess(`Successfully subscribed to ${plan.name} plan! Welcome to TradesMentor Premium.`);
     } catch (error) {
       console.error('Subscription failed:', error);
+      showError('Subscription failed. Please try again or contact support.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -118,13 +127,21 @@ const SubscriptionPlans = ({ setHasSubscription }) => {
 
             <button
               onClick={() => handleSubscribe(plan)}
-              className={`w-full py-3 px-6 rounded-lg font-medium transition-colors ${
+              disabled={isLoading}
+              className={`w-full py-3 px-6 rounded-lg font-medium transition-colors flex items-center justify-center ${
                 plan.popular
-                  ? 'bg-blue-500 hover:bg-blue-600 text-white'
-                  : 'border border-gray-300 hover:border-blue-500 text-gray-900'
+                  ? 'bg-blue-500 hover:bg-blue-600 text-white disabled:bg-blue-400'
+                  : 'border border-gray-300 hover:border-blue-500 text-gray-900 disabled:bg-gray-100 disabled:text-gray-500'
               }`}
             >
-              Start {plan.name} Plan
+              {isLoading ? (
+                <>
+                  <ButtonSpinner className="mr-2" />
+                  Processing...
+                </>
+              ) : (
+                `Start ${plan.name} Plan`
+              )}
             </button>
           </div>
         ))}
@@ -169,6 +186,8 @@ const SubscriptionPlans = ({ setHasSubscription }) => {
           Try TradesMentor risk-free. If you're not satisfied, get a full refund within 30 days.
         </p>
       </div>
+      
+      <ToastContainer toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };

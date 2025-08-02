@@ -41,11 +41,11 @@ const UserOnboarding = ({ setUser }) => {
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <h2 className="mt-6 text-3xl font-bold text-white">
+        <div className="text-center bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+          <h2 className="mt-6 text-3xl font-bold text-white drop-shadow-lg">
             Welcome to TradesMentor
           </h2>
-          <p className="mt-2 text-sm text-gray-200">
+          <p className="mt-2 text-sm text-white/90 drop-shadow">
             Elevate your trade skills with real-time AR coaching
           </p>
         </div>
@@ -56,24 +56,32 @@ const UserOnboarding = ({ setUser }) => {
               <h3 className="text-lg font-semibold text-gray-900">Personal Information</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Full Name</label>
+                  <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">Full Name</label>
                   <input
+                    id="fullName"
                     type="text"
                     className="input w-full mt-1"
                     value={formData.name}
                     onChange={(e) => handleInputChange('name', e.target.value)}
                     placeholder="Enter your full name"
+                    required
+                    aria-describedby="fullName-help"
                   />
+                  <div id="fullName-help" className="sr-only">Enter your full legal name</div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Email Address</label>
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email Address</label>
                   <input
+                    id="email"
                     type="email"
                     className="input w-full mt-1"
                     value={formData.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
                     placeholder="Enter your email"
+                    required
+                    aria-describedby="email-help"
                   />
+                  <div id="email-help" className="sr-only">Enter a valid email address for account notifications</div>
                 </div>
               </div>
             </div>
@@ -81,25 +89,31 @@ const UserOnboarding = ({ setUser }) => {
 
           {step === 2 && (
             <div className="space-y-6">
-              <h3 className="text-lg font-semibold text-gray-900">Select Your Role</h3>
-              <div className="space-y-3">
-                {['Individual Tradesperson', 'Team Lead', 'Training Manager', 'Enterprise Admin'].map((role) => (
-                  <label key={role} className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50">
-                    <input
-                      type="radio"
-                      name="role"
-                      value={role}
-                      checked={formData.role === role}
-                      onChange={(e) => handleInputChange('role', e.target.value)}
-                      className="mr-3"
-                    />
-                    <div className="flex items-center">
-                      <Users className="w-5 h-5 mr-2 text-blue-500" />
-                      <span className="font-medium">{role}</span>
-                    </div>
-                  </label>
-                ))}
-              </div>
+              <fieldset>
+                <legend className="text-lg font-semibold text-gray-900 mb-4">Select Your Role</legend>
+                <div className="space-y-3" role="radiogroup" aria-labelledby="role-legend">
+                  {['Individual Tradesperson', 'Team Lead', 'Training Manager', 'Enterprise Admin'].map((role) => (
+                    <label key={role} className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 focus-within:ring-2 focus-within:ring-blue-500">
+                      <input
+                        type="radio"
+                        name="role"
+                        value={role}
+                        checked={formData.role === role}
+                        onChange={(e) => handleInputChange('role', e.target.value)}
+                        className="mr-3 focus:ring-2 focus:ring-blue-500"
+                        aria-describedby={`role-${role.replace(/\s+/g, '-').toLowerCase()}-desc`}
+                      />
+                      <div className="flex items-center">
+                        <Users className="w-5 h-5 mr-2 text-blue-500" aria-hidden="true" />
+                        <span className="font-medium">{role}</span>
+                      </div>
+                      <div id={`role-${role.replace(/\s+/g, '-').toLowerCase()}-desc`} className="sr-only">
+                        Select {role} as your primary role
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </div>
           )}
 

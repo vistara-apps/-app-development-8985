@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Activity, Zap, Eye, TrendingUp, Clock, Award } from 'lucide-react';
+import ProgressBar, { CircularProgress } from './ProgressBar';
+import QualityIndicator from './QualityIndicator';
 
 const Dashboard = ({ user, hasSubscription }) => {
   const features = [
@@ -71,8 +73,8 @@ const Dashboard = ({ user, hasSubscription }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {features.map((feature) => (
           <Link key={feature.name} to={feature.path} className="block">
-            <div className="card p-6 hover:shadow-lg transition-shadow cursor-pointer">
-              <div className={`w-12 h-12 ${feature.bgColor} rounded-lg flex items-center justify-center mb-4`}>
+            <div className="feature-card">
+              <div className={`w-12 h-12 ${feature.bgColor} rounded-lg flex items-center justify-center mb-4 transition-transform duration-200 group-hover:scale-110`}>
                 <feature.icon className={`w-6 h-6 ${feature.color}`} />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">{feature.name}</h3>
@@ -105,26 +107,47 @@ const Dashboard = ({ user, hasSubscription }) => {
         </div>
 
         <div className="card p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+          <h3 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
             <Award className="w-5 h-5 mr-2" />
             Performance Stats
           </h3>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">Weld Quality Average</span>
-              <span className="font-semibold text-green-600">87%</span>
+          <div className="space-y-6">
+            <div>
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-gray-600 font-medium">Weld Quality Average</span>
+                <QualityIndicator quality="good" score={87} size="sm" />
+              </div>
+              <ProgressBar value={87} color="green" animated />
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">Projects Completed</span>
-              <span className="font-semibold text-blue-600">23</span>
+            
+            <div>
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-gray-600 font-medium">Projects Completed</span>
+                <span className="font-semibold text-blue-600">23</span>
+              </div>
+              <ProgressBar value={23} max={30} color="blue" animated label="" showValue={false} />
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">Training Hours</span>
-              <span className="font-semibold text-purple-600">45h</span>
+            
+            <div>
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-gray-600 font-medium">Training Progress</span>
+                <span className="font-semibold text-purple-600">45h</span>
+              </div>
+              <ProgressBar value={75} color="purple" animated label="" showValue={false} />
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">Skill Level</span>
-              <span className="font-semibold text-orange-600">{user?.experience_level?.split(' ')[0]}</span>
+            
+            <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+              <span className="text-gray-600 font-medium">Skill Level</span>
+              <div className="flex items-center space-x-2">
+                <CircularProgress 
+                  value={65} 
+                  size={40} 
+                  strokeWidth={4} 
+                  color="orange" 
+                  className="mr-2"
+                />
+                <span className="font-semibold text-orange-600">{user?.experience_level?.split(' ')[0]}</span>
+              </div>
             </div>
           </div>
         </div>

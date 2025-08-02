@@ -2,19 +2,25 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, Play, Square, AlertCircle, CheckCircle, Lock } from 'lucide-react';
 import { usePaymentContext } from '../hooks/usePaymentContext';
+import { useToast } from '../hooks/useToast';
+import { ToastContainer } from './Toast';
+import LoadingSpinner, { ButtonSpinner } from './LoadingSpinner';
 
 const WeldingAnalysis = ({ user, hasSubscription }) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisData, setAnalysisData] = useState(null);
   const [stream, setStream] = useState(null);
   const [paid, setPaid] = useState(hasSubscription);
+  const [isLoadingCamera, setIsLoadingCamera] = useState(false);
   const videoRef = useRef(null);
   
   const { createSession } = usePaymentContext();
+  const { toasts, removeToast, showSuccess, showError } = useToast();
 
   const startAnalysis = async () => {
     if (!paid) return;
     
+    setIsLoadingCamera(true);
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
       setStream(mediaStream);
@@ -22,6 +28,7 @@ const WeldingAnalysis = ({ user, hasSubscription }) => {
         videoRef.current.srcObject = mediaStream;
       }
       setIsAnalyzing(true);
+      showSuccess('Camera connected successfully. Starting weld analysis...');
       
       // Simulate real-time weld analysis
       const interval = setInterval(() => {
@@ -42,6 +49,9 @@ const WeldingAnalysis = ({ user, hasSubscription }) => {
       return () => clearInterval(interval);
     } catch (error) {
       console.error('Error accessing camera:', error);
+      showError('Failed to access camera. Please check permissions and try again.');
+    } finally {
+      setIsLoadingCamera(false);
     }
   };
 
@@ -141,9 +151,22 @@ const WeldingAnalysis = ({ user, hasSubscription }) => {
               
               <div className="flex justify-center mt-4 space-x-4">
                 {!isAnalyzing ? (
-                  <button onClick={startAnalysis} className="btn-primary flex items-center">
-                    <Play className="w-4 h-4 mr-2" />
-                    Start Analysis
+                  <button 
+                    onClick={startAnalysis} 
+                    disabled={isLoadingCamera}
+                    className="btn-primary flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isLoadingCamera ? (
+                      <>
+                        <ButtonSpinner className="mr-2" />
+                        Connecting Camera...
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-4 h-4 mr-2" />
+                        Start Analysis
+                      </>
+                    )}
                   </button>
                 ) : (
                   <button onClick={stopAnalysis} className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium flex items-center">
@@ -239,6 +262,8 @@ const WeldingAnalysis = ({ user, hasSubscription }) => {
           </div>
         </div>
       )}
+      
+      <ToastContainer toasts={toasts} removeToast={removeToast} />
     </div>
   );
 };
